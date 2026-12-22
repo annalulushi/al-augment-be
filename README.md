@@ -6,7 +6,7 @@ A small backend service that is the system of record for who owns a fund. It can
 - show who owns it, today or on any date since it began
 - record ownership changing hands, and reverse mistakes
 
-Built with Go and Postgres.
+Built with Go and Postgres. See [INTENT.md](./INTENT.md) for the write-up.
 
 ## Build and run
 
