@@ -23,10 +23,92 @@ The third draft is the one that Claude implemented--feel free to review it in th
 
 # Verification
 
+## Unit Tests
+
+See the following files:
+
+- [httpapi_test.go](internal/httpapi/httpapi_test.go)
+- [ledger_test.go](internal/ledger/ledger_test.go)
+- [store_test.go](internal/ledger/store_test.go)
+
+## Test Database
+
+See [testdb.go](internal/testdb/testdb.go).
+
+## Manual Testing
+
+After Claude wrote the code, I did the following:
+
+1. Ran unit tests via `docker compose run --build --rm test`.
+2. Started the service via `docker compose up --build`.
+3. Ran the demo script via `./scripts/demo.sh`.
+   <details>
+   <summary>The most relevant part of the output is excerpted here</summary>
+
+   ```
+   == The full ledger keeps every entry
+   {
+   "transfers": [
+       {
+       "id": "40b99fa4-491f-4487-add9-2a1939825c98",
+       "type": "allocation",
+       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+       "from_owner_id": null,
+       "to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+       "units": 1000,
+       "price_usd_cents": null,
+       "effective_date": "2026-01-01",
+       "recorded_at": "2026-12-22T21:59:09.41643Z",
+       "reverses_id": null
+       },
+       {
+       "id": "491997b4-1140-44ba-bf97-be247a049abd",
+       "type": "transfer",
+       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+       "from_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+       "to_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
+       "units": 250,
+       "price_usd_cents": 1250050,
+       "effective_date": "2026-06-30",
+       "recorded_at": "2026-12-22T21:59:09.429151Z",
+       "reverses_id": null
+       },
+       {
+       "id": "9dd4a1c9-b72a-4426-8ab2-c0bcfee2eca5",
+       "type": "reversal",
+       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+       "from_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
+       "to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+       "units": 250,
+       "price_usd_cents": null,
+       "effective_date": "2026-06-30",
+       "recorded_at": "2026-12-22T21:59:09.46027Z",
+       "reverses_id": "491997b4-1140-44ba-bf97-be247a049abd"
+       }
+   ]
+   }
+   ```
+
+   </details>
+
+4. Cloned the repo into a new directory and re-ran steps 1-3 to replicate the end-to-end flow.
+
 # AI Usage
 
 This document was written entirely by me.
 
-See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 to write the code.
+See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 that generated the code.
+
+Below is a brief summary of some global hooks I have configured, which aren't visible in the transcript:
+
+- Before committing, update the [README.md](README.md) and any relevant planning docs.
 
 # What Comes Next
+
+Ranked in order of how I would prioritize, with brief justifications:
+
+- Non-shareholder privacy
+- Non-USD support
+- Increased timeline for future transfers
+- Ele
+- Non-fiat support
