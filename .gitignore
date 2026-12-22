@@ -1,0 +1,77 @@
+# --- Secrets & local config ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Go ---
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+coverage.*
+!coverage.go
+!coverage.py
+!coverage.sh
+go.work
+go.work.sum
+__debug_bin*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+*.egg
+*.whl
+dist/
+build/lib/
+build/bdist.*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# --- SQL / databases ---
+# Plain *.sql is deliberately NOT ignored: migrations, schemas and queries belong in git.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.dump
+*.dump.sql
+*.sql.gz
+*.bak
+
+# --- Bash / shell ---
+.envrc
+.direnv/
+.bash_history
+.zsh_history
+*.log
+*.pid
+nohup.out
+
+# --- OS & editors ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Claude Code (personal settings) ---
+.claude/settings.local.json
