@@ -1,0 +1,51 @@
+# Credentials here are for local use only; neither database is published to the host.
+services:
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      DATABASE_URL: postgres://ledger:ledger@db:5432/ledger?sslmode=disable
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment: &db-env
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck: &db-health
+      # -h matters: during first-time setup Postgres listens only on its socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # Tests get their own throwaway database, held in memory.
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      TEST_DATABASE_URL: postgres://ledger:ledger@test-db:5432/ledger?sslmode=disable
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  test-db:
+    profiles: [test]
+    image: postgres:17-alpine
+    environment: *db-env
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck: *db-health
+
+volumes:
+  db-data:
