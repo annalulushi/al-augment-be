@@ -19,9 +19,7 @@ The third draft is the one that Claude implemented--feel free to review it in th
 
 # Key Decisions
 
-2-4 choices, alternatives + why/why not
-
-Regarding the clarifications above, below are my decisions:
+Regarding the assumptions listed in Interpretation and Scope, below are my decisions:
 
 1. Units: I specified whole numbers, rounded to the nearest cent in USD because I didn't see a reason to over-complicate. In the next turn, I agreed with Claude's recommendation that ownership should be recorded in whole units--again, for simplicity.
 2. Whether future-dated transfers should be supported: I said we should implement this, as long as the transfer is within 3-5 business days. In the next turn, we agreed on up to 5 days ahead, weekdays only--typical for a financial institution. I considered excluding US holidays, but since the investments are in private companies that aren't necessarily US-based, I saw no reason to artificially add complexity.
@@ -105,9 +103,7 @@ This document was written entirely by me.
 
 See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 that generated the code.
 
-Below is a brief summary of some global hooks I have configured, which aren't visible in the transcript:
-
-- Before committing, update the [README.md](README.md) and any relevant planning docs.
+I have a global hook configured, which isn't visible in the transcript. It instructs Claude to update the [README.md](README.md) and any relevant planning docs before each commit.
 
 # What Comes Next
 
