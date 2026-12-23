@@ -159,9 +159,10 @@ The only custom hook I have requires Claude to update the [README.md](README.md)
 
 # What Comes Next
 
-Ranked in order of how I would prioritize, with brief justifications:
+Ranked in order of how I would prioritize:
 
-- Non-shareholder privacy
-- Non-USD support
-- Increased timeline for future transfers
-- Non-fiat support
+- Add authentication and KYC identity verification, for user comfort and future-proofing via Stripe's [Identity](https://docs.stripe.com/identity) product.
+- Non-USD support, to increase the number of potential clients via Stripe's [Financial Connections](https://docs.stripe.com/financial-connections) integration.
+- Increased timeline for future transfers.
+- Add support for non-ACH payments via Stripe's [Payment Element](https://docs.stripe.com/payments/payment-element). Within the US, this easily unlocks electronic payments via PayPal and BNPLs such as Klarna.
+- Non-fiat currency support, which is essentially handled for free from a technical and product perspective for individuals via [Link](https://docs.stripe.com/payments/link/link-payment-methods), my area of expertise. Stripe's [fiat-to-crypto onramp](https://docs.stripe.com/crypto/onramp) has also been available since at least 2023.
