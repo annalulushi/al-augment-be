@@ -16,11 +16,11 @@ The third draft is the one that Claude implemented--feel free to review it in th
 
 ## Ownership
 
-The data models in this project are defined in [ledger.go](internal/ledger/ledger.go#80). A lightweight local Postgres database is defined in [store.go](internal/ledger/store.go). A diagram of the architecture is below.
+The data models in this project are defined in [ledger.go](internal/ledger/ledger.go#80). A lightweight local Postgres database is defined in [store.go](internal/ledger/store.go). A Claude-generated diagram of the relationships between the Fund, Owner, and Entry tables is below.
 
 ```mermaid
 erDiagram
-    funds ||--|{ ledger_entriesx : "has"
+    funds ||--|{ ledger_entries : "has"
     owners ||--o{ ledger_entries : "receives units (to)"
     owners |o--o{ ledger_entries : "gives up units (from)"
     ledger_entries |o--o| ledger_entries : "is reversed by"
@@ -141,9 +141,11 @@ After Claude wrote the code, I did the following:
 
 This document was written entirely by me.
 
-See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 that generated the code.
+See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 that generated the code, and [design.md](docs/design.md) for the design doc Claude wrote.
 
-I have a global hook configured, which isn't visible in the transcript. It instructs Claude to update the [README.md](README.md) and any relevant planning docs before each commit.
+## Claude Configuration
+
+The only custom hook I have requires Claude to update the [README.md](README.md) and any relevant planning docs before each commit. I set this up in the spring of 2026 because I prefer to keep a strong paper trail due to the speed with which we can now write massive amounts of code.
 
 # What Comes Next
 
