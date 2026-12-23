@@ -16,7 +16,11 @@ The third draft is the one that Claude implemented--feel free to review it in th
 
 ## Ownership
 
-The data models in this project are defined in [ledger.go](internal/ledger/ledger.go#80). A lightweight local Postgres database is defined in [store.go](internal/ledger/store.go). A Claude-generated diagram of the relationships between the Fund, Owner, and Entry tables is below.
+The data models in this project are defined in [ledger.go](internal/ledger/ledger.go#80). A lightweight local Postgres database is defined in [store.go](internal/ledger/store.go). Claude-generated descriptions of the Fund, Owner, and Entry tables and a high-level diagram of their relationships is below.
+
+- `owners`: people or entities. Separate from funds because one owner can hold several.
+- `funds`: name and inception date.
+- `ledger_entries`: one row per movement of units, and the only source of ownership.
 
 ```mermaid
 erDiagram
@@ -53,7 +57,13 @@ erDiagram
 
 The migration runner also keeps a `schema_migrations` table, which lists the migrations already applied.
 
-## Invariants
+## Database-Level Invariants
+
+- Units must be positive
+- In each transaction, the sender and receiver must not be the same
+- Each transfer can have at most one reversal
+- Within each ledger, no updates, deletions, or truncations
+- Each ledger is append-only
 
 # Key Decisions
 
@@ -139,13 +149,13 @@ After Claude wrote the code, I did the following:
 
 # AI Usage
 
-This document was written entirely by me.
+This document was written entirely by me. I explicitly chose not to send Claude the PDF prompt so you can better understand my 0-1 decision-making process.
 
 See [transcript.md](.claude/transcript.md) for the conversation I had with Claude on December 22nd, 2026 that generated the code, and [design.md](docs/design.md) for the design doc Claude wrote.
 
 ## Claude Configuration
 
-The only custom hook I have requires Claude to update the [README.md](README.md) and any relevant planning docs before each commit. I set this up in the spring of 2026 because I prefer to keep a strong paper trail due to the speed with which we can now write massive amounts of code.
+The only custom hook I have requires Claude to update the [README.md](README.md) and any relevant planning docs before each commit. I set this up in the spring of 2026 because I prefer to keep a strong paper trail due to the speed with which we can now write massive amounts of code. I also use Anthropic's `claude-md-management` plugin to keep agentic artifacts up to date.
 
 # What Comes Next
 
@@ -154,9 +164,4 @@ Ranked in order of how I would prioritize, with brief justifications:
 - Non-shareholder privacy
 - Non-USD support
 - Increased timeline for future transfers
-- Ele
 - Non-fiat support
-
-```
-
-```
