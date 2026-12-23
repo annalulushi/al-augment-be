@@ -14,8 +14,46 @@ The third draft is the one that Claude implemented--feel free to review it in th
 
 # Data Model and Invariants
 
-1. ownership
-2. invariants
+## Ownership
+
+The data models in this project are defined in [ledger.go](internal/ledger/ledger.go#80). A lightweight local Postgres database is defined in [store.go](internal/ledger/store.go). A diagram of the architecture is below.
+
+```mermaid
+erDiagram
+    funds ||--|{ ledger_entriesx : "has"
+    owners ||--o{ ledger_entries : "receives units (to)"
+    owners |o--o{ ledger_entries : "gives up units (from)"
+    ledger_entries |o--o| ledger_entries : "is reversed by"
+
+    owners {
+        uuid id PK
+        text name
+        timestamptz created_at
+    }
+    funds {
+        uuid id PK
+        text name UK "case-insensitive"
+        date inception_date
+        timestamptz created_at
+    }
+    ledger_entries {
+        uuid id PK
+        bigint seq UK "order recorded"
+        uuid fund_id FK
+        uuid from_owner_id FK "null for an allocation"
+        uuid to_owner_id FK
+        bigint units "above 0"
+        bigint price_usd_cents "optional"
+        date effective_date
+        timestamptz recorded_at
+        text idempotency_key UK "transfers only, unique per fund"
+        uuid reverses_id FK, UK "reversals only"
+    }
+```
+
+The migration runner also keeps a `schema_migrations` table, which lists the migrations already applied.
+
+## Invariants
 
 # Key Decisions
 
@@ -49,51 +87,53 @@ After Claude wrote the code, I did the following:
    <details>
    <summary>The most relevant part of the output is excerpted here</summary>
 
-   ```
-   == The full ledger keeps every entry
-   {
-   "transfers": [
-       {
-       "id": "40b99fa4-491f-4487-add9-2a1939825c98",
-       "type": "allocation",
-       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
-       "from_owner_id": null,
-       "to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
-       "units": 1000,
-       "price_usd_cents": null,
-       "effective_date": "2026-01-01",
-       "recorded_at": "2026-12-22T21:59:09.41643Z",
-       "reverses_id": null
-       },
-       {
-       "id": "491997b4-1140-44ba-bf97-be247a049abd",
-       "type": "transfer",
-       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
-       "from_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
-       "to_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
-       "units": 250,
-       "price_usd_cents": 1250050,
-       "effective_date": "2026-06-30",
-       "recorded_at": "2026-12-22T21:59:09.429151Z",
-       "reverses_id": null
-       },
-       {
-       "id": "9dd4a1c9-b72a-4426-8ab2-c0bcfee2eca5",
-       "type": "reversal",
-       "fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
-       "from_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
-       "to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
-       "units": 250,
-       "price_usd_cents": null,
-       "effective_date": "2026-06-30",
-       "recorded_at": "2026-12-22T21:59:09.46027Z",
-       "reverses_id": "491997b4-1140-44ba-bf97-be247a049abd"
-       }
-   ]
-   }
-   ```
+```
 
-   </details>
+== The full ledger keeps every entry
+{
+"transfers": [
+{
+"id": "40b99fa4-491f-4487-add9-2a1939825c98",
+"type": "allocation",
+"fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+"from_owner_id": null,
+"to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+"units": 1000,
+"price_usd_cents": null,
+"effective_date": "2026-01-01",
+"recorded_at": "2026-12-22T21:59:09.41643Z",
+"reverses_id": null
+},
+{
+"id": "491997b4-1140-44ba-bf97-be247a049abd",
+"type": "transfer",
+"fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+"from_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+"to_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
+"units": 250,
+"price_usd_cents": 1250050,
+"effective_date": "2026-06-30",
+"recorded_at": "2026-12-22T21:59:09.429151Z",
+"reverses_id": null
+},
+{
+"id": "9dd4a1c9-b72a-4426-8ab2-c0bcfee2eca5",
+"type": "reversal",
+"fund_id": "08d4d16f-4a51-4cdf-9111-de18b4a6d52e",
+"from_owner_id": "678b711c-846a-4278-918f-4b6d15ea4d96",
+"to_owner_id": "8770ad40-71a2-407f-88ea-e0d5ee0e3162",
+"units": 250,
+"price_usd_cents": null,
+"effective_date": "2026-06-30",
+"recorded_at": "2026-12-22T21:59:09.46027Z",
+"reverses_id": "491997b4-1140-44ba-bf97-be247a049abd"
+}
+]
+}
+
+```
+
+</details>
 
 4. Cloned the repo into a new directory and re-ran steps 1-3 to replicate the end-to-end flow.
 
@@ -114,3 +154,7 @@ Ranked in order of how I would prioritize, with brief justifications:
 - Increased timeline for future transfers
 - Ele
 - Non-fiat support
+
+```
+
+```
